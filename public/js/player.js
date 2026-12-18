@@ -475,10 +475,9 @@ class CustomStreamPlayer {
 
   _attachSource(streamUrl, isHls, onReady) {
     const v = this.el.video;
-    if (this.hls) {
-      this.hls.destroy();
-      this.hls = null;
-    }
+   if (streamUrl && streamUrl.startsWith('/')) {
+  streamUrl = 'https://ytunlistedvideos.sahumona344.workers.dev' + streamUrl;
+}
 
     this.setLoading(true, 'Connecting to proxied video stream...');
 

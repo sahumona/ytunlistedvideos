@@ -17,7 +17,7 @@
   }
 
   async function api(url, options = {}) {
-    const res = await fetch(url, {
+    const res = await fetch('https://ytunlistedvideos.sahumona344.workers.dev' + url, {
       ...options,
       headers: {
         'Content-Type': 'application/json',
@@ -75,7 +75,7 @@
     const errEl = document.getElementById('login-error');
     errEl.style.display = 'none';
     try {
-      const res = await fetch('/api/admin/login', {
+      const res = await fetch('https://ytunlistedvideos.sahumona344.workers.dev/api/admin/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -132,7 +132,7 @@
 
   function connectLiveSse() {
     if (sse) sse.close();
-    sse = new EventSource(`/api/admin/live-stream?token=${encodeURIComponent(token)}`);
+    sse = new EventSource(`https://ytunlistedvideos.sahumona344.workers.dev/api/admin/live-stream?token=${encodeURIComponent(token)}`);
     sse.onmessage = (evt) => {
       try {
         const live = JSON.parse(evt.data);

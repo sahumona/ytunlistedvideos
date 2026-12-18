@@ -1,0 +1,20 @@
+name = "cloakstream-portal"
+main = "worker.js"
+compatibility_date = "2025-01-01"
+
+[assets]
+directory = "../public"
+binding = "ASSETS"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "cloakstream-db"
+database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+
+[vars]
+ADMIN_USERNAME = "admin"
+# Set these secrets using `wrangler secret put`:
+#   npx wrangler secret put ADMIN_PASSWORD -c cloudflare/wrangler.toml
+#   npx wrangler secret put AUTH_SECRET -c cloudflare/wrangler.toml
+# Optional: URL of your Docker/Node yt-dlp server for YouTube unlisted extraction:
+# YTDLP_RESOLVER_URL = "https://your-ytdlp-api.onrender.com"

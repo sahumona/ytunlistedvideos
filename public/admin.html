@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Panel — CloakStream</title>
+  <link rel="stylesheet" href="/css/admin.css" />
+</head>
+<body>
+  <!-- Login Screen -->
+  <section class="auth-screen" id="auth-screen">
+    <div class="auth-card">
+      <h1>Admin Control Center</h1>
+      <p>Sign in to manage website content, proxy IP routing, live users, and submitted links.</p>
+      <form id="login-form">
+        <div class="field">
+          <label for="login-user">Username</label>
+          <input type="text" id="login-user" required value="admin" />
+        </div>
+        <div class="field">
+          <label for="login-pass">Password</label>
+          <input type="password" id="login-pass" required placeholder="Enter admin password" />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;">Sign In</button>
+        <p id="login-error" style="color:#fca5a5;margin-top:10px;display:none;"></p>
+      </form>
+    </div>
+  </section>
+
+  <!-- Dashboard Layout -->
+  <div class="admin-layout" id="admin-layout">
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <span>CloakStream Admin</span>
+        <span class="badge-pill" id="db-mode-pill">DB</span>
+      </div>
+      <button class="nav-item active" data-tab="overview">📊 Live Dashboard</button>
+      <button class="nav-item" data-tab="submissions">🔗 Submitted Links &amp; Data</button>
+      <button class="nav-item" data-tab="visitors">👥 Lifetime Visitors</button>
+      <button class="nav-item" data-tab="cms">🎨 Edit Website (CMS)</button>
+      <button class="nav-item" data-tab="featured">🎬 Curated Videos</button>
+      <button class="nav-item" data-tab="proxy">🌐 IP &amp; Proxy Routing</button>
+      <button class="nav-item" data-tab="security">🔐 Admin Security</button>
+
+      <div class="sidebar-footer">
+        <a href="/" target="_blank" class="btn btn-secondary" style="justify-content:center;text-decoration:none;">↗ Open Live Website</a>
+        <button class="btn btn-danger" id="btn-logout" style="justify-content:center;">Logout</button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <!-- OVERVIEW TAB -->
+      <section class="tab-section active" id="tab-overview">
+        <div class="topbar">
+          <h2>Live Analytics Overview</h2>
+          <button class="btn btn-secondary" id="btn-refresh-overview">↻ Refresh</button>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label"><span class="live-dot"></span> Live Active Users</div>
+            <div class="stat-value" id="stat-live">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Lifetime Unique Visitors</div>
+            <div class="stat-value" id="stat-lifetime">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Total Video Plays</div>
+            <div class="stat-value" id="stat-plays">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Submitted Links &amp; Forms</div>
+            <div class="stat-value" id="stat-submissions">0</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h3>Currently Active Users (Real-Time)</h3>
+            <span class="badge-pill" id="live-updated-at">Live SSE Connected</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Visitor ID</th>
+                  <th>IP Address</th>
+                  <th>Country</th>
+                  <th>Watching / Page</th>
+                  <th>Connected</th>
+                  <th>Device / Browser</th>
+                </tr>
+              </thead>
+              <tbody id="live-sessions-body">
+                <tr><td colspan="6" style="color:var(--muted);">No active viewers right now.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- SUBMISSIONS TAB -->
+      <section class="tab-section" id="tab-submissions">
+        <div class="topbar">
+          <h2>Submitted Links &amp; Form Data</h2>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <input type="text" id="sub-search" placeholder="Search URL, name, email, IP..." style="background:var(--surface-2);border:1px solid var(--border);color:#fff;padding:8px 12px;border-radius:10px;" />
+            <button class="btn btn-secondary" id="btn-search-sub">Search</button>
+            <button class="btn btn-primary" id="btn-export-csv">⬇ Export CSV</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Time</th>
+                  <th>Video Title &amp; Link</th>
+                  <th>User Form Data</th>
+                  <th>IP / Country</th>
+                  <th>Proxy Route</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="submissions-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VISITORS TAB -->
+      <section class="tab-section" id="tab-visitors">
+        <div class="topbar">
+          <h2>Lifetime Visitors Directory</h2>
+          <button class="btn btn-secondary" id="btn-refresh-visitors">↻ Refresh</button>
+        </div>
+        <div class="panel">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Visitor ID</th>
+                  <th>First IP → Last IP</th>
+                  <th>Country</th>
+                  <th>Visits</th>
+                  <th>Plays</th>
+                  <th>First Seen</th>
+                  <th>Last Seen</th>
+                  <th>Last Video</th>
+                </tr>
+              </thead>
+              <tbody id="visitors-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- CMS EDITOR TAB -->
+      <section class="tab-section" id="tab-cms">
+        <div class="topbar">
+          <h2>Edit Everything on Website (CMS)</h2>
+          <div style="display:flex;gap:8px;">
+            <button class="btn btn-danger" id="btn-reset-cms">Reset Defaults</button>
+            <button class="btn btn-primary" id="btn-save-cms">💾 Save &amp; Publish</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h3>Brand, Header &amp; Announcement</h3></div>
+          <div class="form-grid">
+            <div class="field"><label>Browser Tab Title / Site Name</label><input type="text" id="cms-siteName" /></div>
+            <div class="field"><label>Header Logo Text</label><input type="text" id="cms-logoText" /></div>
+            <div class="field"><label>Logo Image URL (optional)</label><input type="url" id="cms-logoUrl" placeholder="https://..." /></div>
+            <div class="field"><label>Header Badge Text</label><input type="text" id="cms-badgeText" /></div>
+          </div>
+          <div class="field"><label>Navigation Links (JSON array of {"label","href"})</label><textarea id="cms-navLinks" rows="3"></textarea></div>
+          <label class="check-row"><input type="checkbox" id="cms-ann-enabled" /> Show Top Announcement Banner</label>
+          <div class="form-grid">
+            <div class="field"><label>Banner Badge</label><input type="text" id="cms-ann-badge" /></div>
+            <div class="field"><label>Banner Text</label><input type="text" id="cms-ann-text" /></div>
+            <div class="field"><label>Banner Link (optional)</label><input type="text" id="cms-ann-link" /></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h3>Hero Section &amp; Theme Colors</h3></div>
+          <label class="check-row"><input type="checkbox" id="cms-hero-visible" /> Show Hero Section</label>
+          <div class="form-grid">
+            <div class="field"><label>Hero Badge</label><input type="text" id="cms-hero-badge" /></div>
+            <div class="field"><label>Hero Headline</label><input type="text" id="cms-hero-title" /></div>
+          </div>
+          <div class="field"><label>Hero Subtitle</label><textarea id="cms-hero-subtitle" rows="2"></textarea></div>
+          <div class="form-grid">
+            <div class="field"><label>Primary Color</label><input type="color" id="cms-primaryColor" /></div>
+            <div class="field"><label>Accent Color</label><input type="color" id="cms-accentColor" /></div>
+            <div class="field"><label>Background Color</label><input type="color" id="cms-bgColor" /></div>
+            <div class="field"><label>Card Surface Color</label><input type="color" id="cms-surfaceColor" /></div>
+            <div class="field"><label>Text Color</label><input type="color" id="cms-textColor" /></div>
+            <div class="field"><label>Border Radius</label><input type="text" id="cms-borderRadius" placeholder="16px" /></div>
+          </div>
+          <div class="field"><label>Custom CSS (Advanced)</label><textarea id="cms-customCss" rows="3" placeholder=".hero h1 { ... }"></textarea></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h3>User Input Form &amp; Fields</h3></div>
+          <div class="form-grid">
+            <div class="field"><label>Form Heading</label><input type="text" id="cms-form-title" /></div>
+            <div class="field"><label>Form Subtitle</label><input type="text" id="cms-form-subtitle" /></div>
+            <div class="field"><label>URL Input Label</label><input type="text" id="cms-form-urlLabel" /></div>
+            <div class="field"><label>URL Placeholder</label><input type="text" id="cms-form-urlPlaceholder" /></div>
+            <div class="field"><label>Submit Button Text</label><input type="text" id="cms-form-submitText" /></div>
+          </div>
+          <div class="form-grid">
+            <div class="field">
+              <label class="check-row"><input type="checkbox" id="cms-form-showName" /> Show Name Field</label>
+              <label class="check-row"><input type="checkbox" id="cms-form-reqName" /> Require Name</label>
+              <input type="text" id="cms-form-nameLabel" placeholder="Name label" />
+            </div>
+            <div class="field">
+              <label class="check-row"><input type="checkbox" id="cms-form-showEmail" /> Show Email Field</label>
+              <label class="check-row"><input type="checkbox" id="cms-form-reqEmail" /> Require Email</label>
+              <input type="text" id="cms-form-emailLabel" placeholder="Email label" />
+            </div>
+            <div class="field">
+              <label class="check-row"><input type="checkbox" id="cms-form-showNotes" /> Show Notes Field</label>
+              <label class="check-row"><input type="checkbox" id="cms-form-reqNotes" /> Require Notes</label>
+              <input type="text" id="cms-form-notesLabel" placeholder="Notes label" />
+            </div>
+          </div>
+          <label class="check-row"><input type="checkbox" id="cms-form-allowDirect" /> Allow Direct MP4/WebM/HLS Links (in addition to YouTube)</label>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h3>Custom Player Features &amp; Footer</h3></div>
+          <div class="form-grid">
+            <div>
+              <label class="check-row"><input type="checkbox" id="cms-pl-ambilight" /> Cinema Ambilight Glow</label>
+              <label class="check-row"><input type="checkbox" id="cms-pl-audioBoost" /> 200% Audio Booster</label>
+              <label class="check-row"><input type="checkbox" id="cms-pl-filters" /> Video Color Filters &amp; Presets</label>
+              <label class="check-row"><input type="checkbox" id="cms-pl-abLoop" /> A-B Loop &amp; Bookmarks</label>
+            </div>
+            <div>
+              <label class="check-row"><input type="checkbox" id="cms-pl-frameStep" /> Frame-by-Frame Stepping</label>
+              <label class="check-row"><input type="checkbox" id="cms-pl-screenshot" /> PNG Screenshot Button</label>
+              <label class="check-row"><input type="checkbox" id="cms-pl-pip" /> Picture-in-Picture</label>
+              <label class="check-row"><input type="checkbox" id="cms-pl-routeBadge" /> Show IP Route Badge on Player</label>
+            </div>
+            <div>
+              <div class="field"><label>Max Playback Speed</label><input type="number" step="0.5" min="1" max="5" id="cms-pl-maxSpeed" /></div>
+              <div class="field"><label>Player Watermark Text (optional)</label><input type="text" id="cms-pl-watermark" /></div>
+              <div class="field"><label>Route Badge Text</label><input type="text" id="cms-pl-routeLabel" /></div>
+            </div>
+          </div>
+          <div class="form-grid" style="margin-top:12px;">
+            <div class="field"><label>Footer Text</label><input type="text" id="cms-footer-text" /></div>
+            <div class="field"><label>Footer Links JSON</label><textarea id="cms-footer-links" rows="2"></textarea></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CURATED VIDEOS TAB -->
+      <section class="tab-section" id="tab-featured">
+        <div class="topbar">
+          <h2>Curated Unlisted Library</h2>
+          <button class="btn btn-primary" id="btn-save-featured">💾 Save Library</button>
+        </div>
+
+        <div class="panel">
+          <label class="check-row"><input type="checkbox" id="feat-enabled" /> Show Featured Unlisted Section on Homepage</label>
+          <div class="form-grid">
+            <div class="field"><label>Section Title</label><input type="text" id="feat-title" /></div>
+            <div class="field"><label>Section Subtitle</label><input type="text" id="feat-subtitle" /></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h3>Add Unlisted Video to Homepage</h3></div>
+          <div class="form-grid">
+            <div class="field"><label>Video Title</label><input type="text" id="new-feat-title" placeholder="Private Demo Video" /></div>
+            <div class="field"><label>Tag</label><input type="text" id="new-feat-tag" placeholder="UNLISTED" /></div>
+            <div class="field"><label>YouTube Unlisted or Direct URL</label><input type="url" id="new-feat-url" placeholder="https://www.youtube.com/watch?v=..." /></div>
+            <div class="field"><label>Short Description</label><input type="text" id="new-feat-desc" placeholder="Optional description" /></div>
+          </div>
+          <button class="btn btn-secondary" id="btn-add-feat">+ Add Video</button>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h3>Current Curated Items</h3></div>
+          <div id="feat-items-list"></div>
+        </div>
+      </section>
+
+      <!-- PROXY & IP ROUTING TAB -->
+      <section class="tab-section" id="tab-proxy">
+        <div class="topbar">
+          <h2>Outbound IP &amp; Proxy Routing</h2>
+          <div style="display:flex;gap:8px;">
+            <button class="btn btn-secondary" id="btn-check-ip">🌐 Check Active Outbound IP</button>
+            <button class="btn btn-primary" id="btn-save-proxy">💾 Save Proxy Settings</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <p style="color:var(--muted);font-size:0.88rem;margin-bottom:14px;">
+            Every video request is resolved and streamed through your cloud server, hiding your visitors' IPs from YouTube. To route through a different IP or rotate IPs, configure an HTTP or SOCKS5 proxy below.
+          </p>
+          <div id="ip-check-result" style="margin-bottom:14px;font-size:0.88rem;"></div>
+
+          <div class="field">
+            <label>Routing Mode</label>
+            <select id="proxy-mode">
+              <option value="server">Cloud Server IP (Direct Server Proxy)</option>
+              <option value="single">Single Custom Proxy (HTTP / HTTPS / SOCKS5)</option>
+              <option value="rotate">Rotating Proxy Pool (Round-Robin IP Rotation)</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label>Single Proxy URL</label>
+            <input type="text" id="proxy-single" placeholder="http://user:pass@proxy-ip:8080 or socks5://user:pass@ip:1080" />
+          </div>
+
+          <div class="field">
+            <label>Rotating Proxy Pool (one proxy URL per line)</label>
+            <textarea id="proxy-pool" rows="4" placeholder="http://user:pass@ip1:8080&#10;socks5://user:pass@ip2:1080"></textarea>
+          </div>
+
+          <div class="field">
+            <label>Optional YouTube Cookies (Netscape cookies.txt format, for restricted videos)</label>
+            <textarea id="proxy-cookies" rows="4" placeholder="# Netscape HTTP Cookie File..."></textarea>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECURITY TAB -->
+      <section class="tab-section" id="tab-security">
+        <div class="topbar">
+          <h2>Admin Credentials</h2>
+        </div>
+        <div class="panel" style="max-width:480px;">
+          <form id="change-pass-form">
+            <div class="field"><label>Current Password</label><input type="password" id="sec-cur-pass" required /></div>
+            <div class="field"><label>New Username (optional)</label><input type="text" id="sec-new-user" placeholder="Leave blank to keep current" /></div>
+            <div class="field"><label>New Password</label><input type="password" id="sec-new-pass" required minlength="6" /></div>
+            <button type="submit" class="btn btn-primary">Update Credentials</button>
+          </form>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast">Saved!</div>
+  <script src="/js/admin.js"></script>
+</body>
+</html>

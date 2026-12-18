@@ -32,7 +32,7 @@
       referrer: document.referrer || '',
     };
     firstHeartbeatSent = true;
-    fetch('/api/analytics/heartbeat', {
+    fetch('https://ytunlistedvideos.sahumona344.workers.dev/api/analytics/heartbeat', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
@@ -44,7 +44,7 @@
 
   window.addEventListener('beforeunload', () => {
     const blob = new Blob([JSON.stringify({ sessionId })], { type: 'application/json' });
-    navigator.sendBeacon('/api/analytics/leave', blob);
+    navigator.sendBeacon('https://ytunlistedvideos.sahumona344.workers.dev/api/analytics/leave', blob);
   });
 
   function applySettings(s) {
@@ -205,7 +205,7 @@
 
   async function loadPublicSettings() {
     try {
-      const res = await fetch('/api/settings/public');
+      const res = await fetch('https://ytunlistedvideos.sahumona344.workers.dev/api/settings/public');
       const data = await res.json();
       if (data.ok) applySettings(data.settings);
     } catch {}
@@ -223,7 +223,7 @@
     player.setLoading(true, 'Resolving stream & routing IP via cloud server...');
 
     try {
-      const res = await fetch('/api/videos/play', {
+      const res = await fetch('https://ytunlistedvideos.sahumona344.workers.dev/api/videos/play', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
